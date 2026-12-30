@@ -1,4 +1,7 @@
 import { Palette } from "std-widgets.slint";
+import "../fonts/NotoSans-Regular.ttf";
+import "../fonts/NotoSansDevanagari-Regular.ttf";
+import "../fonts/Literata-Regular.ttf";
 
 global Theme {
     // starts from the system setting; assigning to it overrides that
@@ -14,10 +17,14 @@ global Theme {
     out property <color> holiday: dark ? #FF7A6B : #C2362B;
 }
 
-export struct Day { day: int, is-today: bool, is-weekend: bool, in-focus: bool, ad: string }
+export global Settings {
+    in-out property <bool> devanagari: false;
+}
+
+export struct Day { day: string, is-today: bool, is-weekend: bool, in-focus: bool, ad: string }
 
 component DayCell inherits Rectangle {
-    in property <int> day;
+    in property <string> day;
     in property <bool> is-today;
     in property <bool> is-weekend;
     in property <bool> in-focus;
@@ -33,6 +40,7 @@ component DayCell inherits Rectangle {
     Text {
         text: day;
         font-size: 22px;
+        font-family: Settings.devanagari ? "Noto Sans Devanagari" : "Noto Sans";
         color: is-today ? Theme.on-accent :
             !in-focus ? Theme.muted.with-alpha(50%) :
             is-weekend ? Theme.holiday :
@@ -78,6 +86,7 @@ component NavButton inherits Rectangle {
 
 export component AppWindow inherits Window {
     title: "bikram";
+    default-font-family: "Noto Sans";
     preferred-width: 420px;
     background: Theme.background;
     forward-focus: keys;
@@ -88,6 +97,12 @@ export component AppWindow inherits Window {
     in property <[Day]> days;
     callback request-month(int);
     callback request-today();
+    callback refresh();
+
+    function toggle-numerals() {
+        Settings.devanagari = !Settings.devanagari;
+        root.refresh();
+    }
 
     keys := FocusScope {
         key-pressed(event) => {
@@ -117,6 +132,10 @@ export component AppWindow inherits Window {
             }
             if (event.text == "n") {
                 Theme.dark = !Theme.dark;
+                return accept;
+            }
+            if (event.text == "v") {
+                root.toggle-numerals();
                 return accept;
             }
             reject
@@ -150,6 +169,11 @@ export component AppWindow inherits Window {
                 NavButton {
                     text: "›";
                     clicked => { root.request-month(1); }
+                }
+
+                NavButton {
+                    text: Settings.devanagari ? "12" : "१२";
+                    clicked => root.toggle-numerals();
                 }
 
                 NavButton {
