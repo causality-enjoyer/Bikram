@@ -5,7 +5,7 @@ use std::cell::Cell;
 use std::error::Error;
 use std::rc::Rc;
 
-use chrono::Weekday;
+use chrono::{Datelike, NaiveDate, Weekday};
 use slint::{ModelRc, VecModel};
 
 slint::include_modules!();
@@ -26,6 +26,7 @@ fn show_month(ui: &AppWindow, anchor: BsDate, today: BsDate) -> Result<(), Box<d
         .flatten()
         .map(|cell| Day {
             day: cell.bs.map_or(0, |date| date.day().into()),
+            ad: ad_label(cell.ad).into(),
             is_today: cell.is_today,
             is_weekend: matches!(cell.weekday, Weekday::Sat | Weekday::Sun),
             in_focus: cell.in_focus,
@@ -35,6 +36,14 @@ fn show_month(ui: &AppWindow, anchor: BsDate, today: BsDate) -> Result<(), Box<d
     ui.set_heading(format!("{} {}", grid.anchor_month, anchor.year()).into());
     ui.set_days(ModelRc::new(VecModel::from(days)));
     Ok(())
+}
+
+fn ad_label(date: NaiveDate) -> String {
+    if date.day() == 1 {
+        date.format("%-d %b").to_string() // "1 Jan"
+    } else {
+        date.day().to_string() // "2"
+    }
 }
 
 fn main() -> Result<(), Box<dyn Error>> {

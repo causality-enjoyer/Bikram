@@ -1,25 +1,53 @@
-import { Button, VerticalBox } from "std-widgets.slint";
+import { Palette } from "std-widgets.slint";
 
-export struct Day { day: int, is-today: bool, is-weekend: bool, in-focus: bool }
+global Theme {
+    // starts from the system setting; assigning to it overrides that
+    in-out property <bool> dark: Palette.color-scheme == ColorScheme.dark;
+
+    out property <color> background: dark ? #141312 : #FAF9F7;
+    out property <color> surface: dark ? #1D1B19 : #FFFFFF;
+    out property <color> line: dark ? #302D29 : #E7E3DD;
+    out property <color> text: dark ? #F2EFEA : #1F1D1A;
+    out property <color> muted: dark ? #A39D94 : #6F6A63;
+    out property <color> accent: dark ? #F06A7E : #B4233C;
+    out property <color> on-accent: dark ? #141312 : #FFFFFF;
+    out property <color> holiday: dark ? #FF7A6B : #C2362B;
+}
+
+export struct Day { day: int, is-today: bool, is-weekend: bool, in-focus: bool, ad: string }
 
 component DayCell inherits Rectangle {
     in property <int> day;
     in property <bool> is-today;
     in property <bool> is-weekend;
     in property <bool> in-focus;
+    in property <string> ad;
 
     height: 48px;
     border-radius: 8px;
-    background: is-today ? #B4233C :
-        is-weekend && in-focus ? #C2362B :
+    background: is-today ? Theme.accent :
+        is-weekend ? in-focus ? Theme.holiday.with-alpha(12%) :
+        Theme.holiday.with-alpha(24%) :
         transparent;
 
     Text {
         text: day;
         font-size: 22px;
-        color: !in-focus ? #B5AFA6 :
-            (is-today || is-weekend) ? white :
-            #1F1D1A;
+        color: is-today ? Theme.on-accent :
+            !in-focus ? Theme.muted.with-alpha(50%) :
+            is-weekend ? Theme.holiday :
+            Theme.text;
+    }
+
+    Text {
+        text: root.ad;
+        font-size: 10px;
+        x: parent.width - self.width - 4px;
+        y: parent.height - self.height - 2px;
+        color: is-today ? Theme.on-accent :
+            !in-focus ? Theme.muted.with-alpha(50%) :
+            is-weekend ? Theme.holiday :
+            Theme.muted;
     }
 }
 
@@ -31,10 +59,8 @@ component NavButton inherits Rectangle {
     height: 32px;
     border-radius: 8px;
     border-width: 1px;
-    border-color: #E7E3DD;
-    background: touch.pressed ? #E7E3DD :
-        touch.has-hover ? #F1EEE9 :
-        #FFFFFF;
+    border-color: Theme.line;
+    background: touch.pressed || touch.has-hover ? Theme.line : Theme.surface;
 
     accessible-role: button;
     accessible-label: root.text;
@@ -42,7 +68,7 @@ component NavButton inherits Rectangle {
 
     label := Text {
         text: root.text;
-        color: #1F1D1A;
+        color: Theme.text;
     }
 
     touch := TouchArea {
@@ -53,11 +79,12 @@ component NavButton inherits Rectangle {
 export component AppWindow inherits Window {
     title: "bikram";
     preferred-width: 420px;
-    background: #FAF9F7;
+    background: Theme.background;
     forward-focus: keys;
 
     property <[string]> weekdays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
     in property <string> heading;
+    in property <string> ad-span;
     in property <[Day]> days;
     callback request-month(int);
     callback request-today();
@@ -74,6 +101,7 @@ export component AppWindow inherits Window {
             }
             if (event.text == Key.RightArrow || event.text == Key.PageDown || event.text == "l") {
                 root.request-month(1);
+                return accept;
             }
             if (event.text == "k") {
                 root.request-month(-12);
@@ -85,6 +113,10 @@ export component AppWindow inherits Window {
             }
             if (event.text == "t" || event.text == "T") {
                 root.request-today();
+                return accept;
+            }
+            if (event.text == "n") {
+                Theme.dark = !Theme.dark;
                 return accept;
             }
             reject
@@ -99,8 +131,9 @@ export component AppWindow inherits Window {
 
                 Text {
                     text: root.heading;
+                    font-family: "Literata";
                     font-size: 28px;
-                    color: #1F1D1A;
+                    color: Theme.text;
                     horizontal-stretch: 1; // need to push buttons
                 }
 
@@ -118,12 +151,22 @@ export component AppWindow inherits Window {
                     text: "›";
                     clicked => { root.request-month(1); }
                 }
+
+                NavButton {
+                    text: Theme.dark ? "Light" : "Dark";
+                    clicked => { Theme.dark = !Theme.dark; }
+                }
+            }
+
+            Text {
+                text: root.ad-span;
+                color: Theme.muted;
             }
 
             HorizontalLayout {
                 for name in weekdays: Text {
                     text: name;
-                    color: #6F6A63;
+                    color: Theme.muted;
                     horizontal-alignment: center;
                     horizontal-stretch: 1;
                     preferred-width: 0; // make all seven column equal
@@ -136,6 +179,7 @@ export component AppWindow inherits Window {
                     row: floor(i / 7);
                     col: mod(i, 7);
                     day: d.day;
+                    ad: d.ad;
                     is-today: d.is-today;
                     is-weekend: d.is-weekend;
                     in-focus: d.in-focus;
