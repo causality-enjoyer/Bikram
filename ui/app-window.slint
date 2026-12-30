@@ -1,0 +1,61 @@
+export struct Day { day: int, is-today: bool, is-weekend: bool }
+
+component DayCell inherits Rectangle {
+    in property <int> day;
+    in property <bool> is-today;
+    in property <bool> is-weekend;
+
+    height: 48px;
+    border-radius: 8px;
+    background: is-today ? #B4233C :
+        is-weekend ? #C2362B :
+        transparent;
+
+    Text {
+        text: day;
+        font-size: 22px;
+        color: (is-today || is-weekend) ? white : #1F1D1A;
+    }
+}
+
+export component AppWindow inherits Window {
+    title: "bikram";
+    preferred-width: 420px;
+    background: #FAF9F7;
+
+    property <[string]> weekdays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+    in property <int> blanks;
+    in property <[Day]> days;
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: 4px;
+
+        Text {
+            text: "Poush 2083";
+            font-size: 28px;
+            color: #1F1D1A;
+        }
+
+        HorizontalLayout {
+            for name in weekdays: Text {
+                text: name;
+                color: #6F6A63;
+                horizontal-alignment: center;
+                horizontal-stretch: 1;
+                preferred-width: 0; // make all seven column equal
+            }
+        }
+
+        GridLayout {
+            spacing: 4px;
+            for d[i] in days: DayCell {
+                row: floor((i + blanks) / 7);
+                col: mod(i + blanks, 7);
+                day: d.day;
+                is-today: d.is-today;
+                is-weekend: d.is-weekend;
+            }
+        }
+    }
+}
