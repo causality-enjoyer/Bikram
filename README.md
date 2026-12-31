@@ -76,7 +76,7 @@ cargo test
 All development plans and execution will happen on linux.
 
 NOTE:
-Windows and MacOS are goals, but not have been tested/configured.
+Windows and MacOS are goals, but have not been tested/configured.
 
 ## Settings
 
@@ -88,7 +88,7 @@ The file is `bikram/config.json` inside your config folder. I plan to make a ded
 | macOS | `~/Library/Application Support/bikram/config.json` |
 | Windows | `%APPDATA%\bikram\config.json` |
 
-The app creates it the first time you change a setting by itself. Every key is option for the json.
+The app creates it the first time you change a setting by itself. Every key is optional for the json.
 
 ```json
 {
@@ -138,12 +138,12 @@ I have checked 2083+-5 years to check validity. I will completely check each and
 
 I have used claude for primarily 3 things:
 
-1. All tests written are by claude, and are the only thing that are vebatim copy pasted blindly.
+1. All tests written are by claude, and are the only thing that are verbatim copy pasted blindly.
 2. Any debugging that I can't do myself (I'm still learning rust)
 3. Guiding me through how slint is functioning, but i'd wager, that i've got this part locked down now.
 
 One thing to be assured:
-I have not copy-pasted anything (aside from test). I write each line by hand and i can assure that there is human thoughts and cognition behind this project.
+I have not copy-pasted anything (aside from test and month length from **patro**). I write each line by hand and i can assure that there is human thoughts and cognition behind this project.
 
 ## License
 
