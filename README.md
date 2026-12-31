@@ -1,6 +1,8 @@
 # Bikram
 
-<div align="center">
+<div align=center>
+
+<br>
 
 [![Rust 2024](https://img.shields.io/badge/Rust-2024_edition-000000?logo=rust&logoColor=white)](https://www.rust-lang.org)
 [![Made with Slint](https://img.shields.io/badge/Made_with-Slint_1.19-2379F4?logo=slint&logoColor=white)](https://slint.dev)
