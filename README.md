@@ -2,6 +2,8 @@
 
 <div align=center>
 
+hi
+
 <br>
 
 [![Rust 2024](https://img.shields.io/badge/Rust-2024_edition-000000?logo=rust&logoColor=white)](https://www.rust-lang.org)
