@@ -1,6 +1,9 @@
 [package]
 name = "bikram"
-version = "0.2.2"
+description = "Nepali (Bikram Sambat) Calendar App"
+license = "GPL-3.0-only"
+repository = "https://github.com/causality-enjoyer/bikram"
+version = "0.3.0"
 edition = "2024"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html

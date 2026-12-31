@@ -1,38 +1,140 @@
-# Slint Rust Template
+# Bikram
 
-A template for a Rust application that's using [Slint](https://slint.rs/) for the user interface.
+<p text-align="center">
+[![Rust 2024](https://img.shields.io/badge/Rust-2024_edition-000000?logo=rust&logoColor=white)](https://www.rust-lang.org)
+[![Made with Slint](https://img.shields.io/badge/Made_with-Slint_1.19-2379F4?logo=slint&logoColor=white)](https://slint.dev)
+[![chrono](https://img.shields.io/badge/chrono-0.4-dea584?logo=rust&logoColor=black)](https://crates.io/crates/chrono)
 
-## About
+[![Noto and Literata](https://img.shields.io/badge/Fonts-Noto_%2B_Literata-4285F4?logo=googlefonts&logoColor=white)](#license)
+[![Arch Linux](https://img.shields.io/badge/Built_on-Arch_Linux-1793D1?logo=archlinux&logoColor=white)](https://archlinux.org)
+[![Zed](https://img.shields.io/badge/Edited_in-Zed-084CCF?logo=zedindustries&logoColor=white)](https://zed.dev)
 
-This template helps you get started developing a Rust application with Slint as toolkit
-for the user interface. It demonstrates the integration between the `.slint` UI markup and
-Rust code, how to react to callbacks, get and set properties, and use basic widgets.
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue?logo=gnu&logoColor=white)](LICENSE)
 
-## Usage
+</p>
 
-1. Install Rust by following its [getting-started guide](https://www.rust-lang.org/learn/get-started).
-   Once this is done, you should have the `rustc` compiler and the `cargo` build system installed in your `PATH`.
-2. Download and extract the [ZIP archive of this repository](https://github.com/slint-ui/slint-rust-template/archive/refs/heads/main.zip).
-3. Rename the extracted directory and change into it:
-    ```
-    mv slint-rust-template-main my-project
-    cd my-project    
-    ```
-4. Build with `cargo`:
-    ```
-    cargo build
-    ```
-5. Run the application binary:
-    ```
-    cargo run
-    ```
+A Nepali (Bikram Sambat) Calendar app for the desktop, written in Rust with a Slint UI.
 
-We recommend using an IDE for development, along with our [LSP-based IDE integration for `.slint` files](https://github.com/slint-ui/slint/blob/master/tools/lsp/README.md). You can also load this project directly in [Visual Studio Code](https://code.visualstudio.com) and install our [Slint extension](https://marketplace.visualstudio.com/items?itemName=Slint.slint).
+It rebuilds an unfinished Tauri + Svelte app, that i may not have uploaded here on github, might do it, if i ever get to it. I wanted to learn Rust and wanted something akin to native feel, so here it is, with Slint UI. Also, makes it easier to reuse the same code for windows or mac.
 
-## Next Steps
+## Basic Features (so far)
 
-We hope that this template helps you get started, and that you enjoy exploring making user interfaces with Slint. To learn more
-about the Slint APIs and the `.slint` markup language, check out our [online documentation](https://slint.dev/docs).
+- Shows a BS Month, with the AD Date in every cell
+- Covers BS 2000 to 2090; years from 2084 are marked **provisional** as they are not yet "fully" published
+- Highlights today (Nepal time; UTC+05:45) and weekends (needs some styling tweaks)
+- Keyboard navigation, with optional Vim keys (me likes vim bindings)
+- Saves settings to a `config.json` file
 
-Don't forget to edit this readme to replace it by yours, and edit the `name =` field in `Cargo.toml` to match the name of your
-project.
+Events and the year, week and day views are not built yet.
+
+## Keys
+
+| Action | Always | Vim Mode |
+| -----  | -- | -- |
+| Previous / next day |  `←` `→` | `h` `l` |
+| Previous / next week | `↑` `↓` | `k` `j` |
+| Previous / next month | `PageUp` `PageDown` | `H` `L` |
+| Previous / next year | `Shift` + `PageUp` `PageDown` | `K` `J` |
+| Today | `t` `T` |  |
+| Switch numerals | `n` | |
+| Switch theme | `v` | |
+
+NOTE:
+i was thinking of theme as `m` when/if i get to visual mode. theme binding could have breaking change.
+
+## Build and run
+
+You need [Rust](https://rustup.rs) 1.96 or newer
+
+Because i'm on arch:
+
+```sh
+sudo pacman -S --needed git rustup base-devel fontconfig libxkbcommon
+rustup default stable
+```
+
+then
+```sh
+git clone https://github.com/causality-enjoyer/bikram.git --depth=1
+cd bikram
+cargo run --release
+```
+
+To install it as `bikram` command (in `~/.cargo/bin`):
+
+```sh
+cargo install --path . --locked
+```
+
+Run the tests with
+
+```sh
+cargo test
+```
+
+All development plans and execution will happen on linux.
+
+NOTE:
+Windows and MacOS are goals, but not have been tested/configured.
+
+## Settings
+
+The file is `bikram/config.json` inside your config folder. I plan to make a dedicated settings panel(?) inside the app, but for now, config alone works!
+
+| OS | Path |
+| -- | -- |
+| Linux | `~/.config/bikram/config.json` |
+| macOS | `~/Library/Application Support/bikram/config.json` |
+| Windows | `%APPDATA%\bikram\config.json` |
+
+The app creates it the first time you change a setting by itself. Every key is option for the json.
+
+```json
+{
+	"vim": false,
+	"numerals": "latin",
+	"theme": "system",
+	"week_start": "monday",
+	"weekend_days": ["saturday", "sunday"]
+}
+```
+I think i'll also provide a `scheme` field later on (helpful if lsp/language support exists in your editor)
+
+| Key | Values |
+| -- | -- |
+| `vim` | `true`, `false` |
+| `numerals` | `"latin"`, `"devanagari"` |
+| `theme` | `"system"`, `"light"`, `"dark"` |
+| `week_start` | a weekday name |
+| `weekend_days` | a list of weekday names |
+
+## Repo Structure
+
+```text
+bikram/
+|-- src/
+|  |-- main.rs          entry point
+|  |-- controller.rs    app state, callbacks, day-change timer
+|  |-- month_view.rs    turns a calendar month into UI data
+|  |-- format.rs        AD labels and numerals
+|  |-- config.rs        reads and saves config.json
+|  |-- calendar/        BS date logic, no UI code
+|-- ui/
+|  |-- app-window.slint window, keys, fonts
+|  |-- theme.slint      colors
+|  |-- types.slint      data shared with Rust
+|  |-- components/      toolbar, month grid, day cell, button, status line
+|-- fonts/              bundled fonts and their licenses
+|-- build.rs            compiles the Slint UI
+```
+
+## Credits
+
+Month length data comes from [yogeshojha/patro](https://github.com/yogeshojha/patro).
+I have checked 2083+-5 years to check validity. I will completely check each and every month length one by one before a proper v 1.0.0 release.
+
+## License
+
+The code is licensed under the [GNU GPL v3](LICENSE).
+
+The bundled Noto Sans, Noto Sans Devanagari and Literata fonts are under the SIL Open Font License; see the `OFL-*.txt` files in [`fonts/`](fonts/).

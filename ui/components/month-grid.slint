@@ -4,23 +4,13 @@ import { DayCell } from "day-cell.slint";
 
 export component MonthGrid inherits VerticalLayout {
     in property <[Day]> days;
-    in property <bool> dev;
+    in property <[string]> weekdays;
     callback selected(int);
-    property <[string]> weekdays_lat: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-    property <[string]> weekdays_dev: [
-        "सोम",
-        "मंग",
-        "बुध",
-        "बिही",
-        "शुक्र",
-        "शनि",
-        "आइत"
-    ];
-    property <[string]> weekdays: dev ? weekdays_dev : weekdays_lat;
-
     spacing: 4px;
 
     HorizontalLayout {
+        spacing: 4px;
+        vertical-stretch: 0;
         for name in root.weekdays: Text {
             text: name;
             color: Theme.muted;
@@ -32,6 +22,7 @@ export component MonthGrid inherits VerticalLayout {
 
     GridLayout {
         spacing: 4px;
+        vertical-stretch: 1;
         for d[i] in root.days: DayCell {
             row: floor(i / 7);
             col: mod(i, 7);

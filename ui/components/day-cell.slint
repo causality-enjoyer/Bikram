@@ -5,33 +5,51 @@ export component DayCell inherits Rectangle {
     in property <Day> info;
     callback clicked;
 
-    height: 48px;
-    border-radius: 8px;
-    // selected date has outlined cell}
-    border-width: info.is-selected ? 2px : 0px;
-    border-color: Theme.selected;
-    background: info.is-today ? Theme.accent
-        : info.is-weekend ? info.in-focus ? Theme.holiday.with-alpha(12%)
+    min-width: 80px;
+    min-height: 50px;
+    preferred-width: 0;
+    preferred-height: 0;
+    horizontal-stretch: 1;
+    vertical-stretch: 1;
+
+    border-radius: 6px;
+    border-width: info.is-selected ? 2px : 1px;
+    border-color: info.is-selected ? Theme.selected : Theme.line;
+    background: info.is-weekend ? info.in-focus ? Theme.holiday.with-alpha(12%)
         : Theme.holiday.with-alpha(24%)
         : transparent;
 
-    Text {
-        text: info.day;
-        font-size: 22px;
-        font-family: Settings.devanagari ? "Noto Sans Devanagari" : "Noto Sans";
-        color: info.is-today ? Theme.on-accent
-            : !info.in-focus ? Theme.muted.with-alpha(50%)
-            : info.is-weekend ? Theme.holiday
-            : Theme.text;
+    // BS day centered horizontally & vertically
+    Rectangle {
+        // center this circle inside the cell
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        width: 2.25rem;
+        height: 2.25rem;
+        border-radius: self.height / 2;
+        background: info.is-today ? Theme.accent : transparent;
+
+        Text {
+            // center text inside the circle
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            text: info.day;
+            font-size: 1.25rem;
+            font-family: Settings.devanagari ? "Noto Sans Devanagari" : "Noto Sans";
+            color: info.is-today ? Theme.on-accent
+                : !info.in-focus ? Theme.muted.with-alpha(50%)
+                : info.is-weekend ? Theme.holiday
+                : Theme.text;
+        }
     }
 
+    // AD day at bottom-right corner
     Text {
         text: info.ad;
-        font-size: 10px;
-        x: parent.width - self.width - 4px;
-        y: parent.height - self.height - 2px;
-        color: info.is-today ? Theme.on-accent
-            : !info.in-focus ? Theme.muted.with-alpha(50%)
+        font-size: 0.75rem;
+        x: parent.width - self.width - 6px;
+        y: parent.height - self.height - 4px;
+        color: !info.in-focus ? Theme.muted.with-alpha(50%)
             : info.is-weekend ? Theme.holiday
             : Theme.muted;
     }

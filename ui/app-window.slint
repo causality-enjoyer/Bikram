@@ -13,6 +13,7 @@ export { Settings, Day, Theme }
 export component AppWindow inherits Window {
     title: "bikram";
     default-font-family: "Noto Sans";
+    default-font-size: 14px;
     preferred-width: 420px;
     background: Theme.background;
     forward-focus: keys;
@@ -125,40 +126,41 @@ export component AppWindow inherits Window {
                 return accept;
             }
             if (event.text == "v") {
-                Theme.dark = !Theme.dark;
+                root.toggle-theme();
                 return accept;
             }
             reject
         }
 
         VerticalLayout {
-            padding: 16px;
-            spacing: 4px;
-
-            Toolbar {
-                heading: root.heading;
-                previous => { root.request-month(-1); }
-                today => { root.request-today(); }
-                next => { root.request-month(1); }
-                toggle-numerals => { root.toggle-numerals(); }
-                toggle-theme => { root.toggle-theme(); }
-                toggle-vim => { root.toggle-vim(); }
-            }
-
-            Text {
-                text: root.ad-span;
-                color: Theme.muted;
-            }
-
-            MonthGrid {
-                days: root.days;
-                dev: Settings.devanagari;
-                selected(index) => { root.select-cell(index); }
-            }
-
-            // takes up spare height so the status line stays at the bottom
-            Rectangle {
+            VerticalLayout {
+                padding: 16px;
+                spacing: 4px;
                 vertical-stretch: 1;
+
+                Toolbar {
+                    vertical-stretch: 0;
+                    heading: root.heading;
+                    previous => { root.request-month(-1); }
+                    today => { root.request-today(); }
+                    next => { root.request-month(1); }
+                    toggle-numerals => { root.toggle-numerals(); }
+                    toggle-theme => { root.toggle-theme(); }
+                    toggle-vim => { root.toggle-vim(); }
+                }
+
+                Text {
+                    text: root.ad-span;
+                    color: Theme.muted;
+                    vertical-stretch: 0;
+                }
+
+                MonthGrid {
+                    vertical-stretch: 1;
+                    days: root.days;
+                    weekdays: root.weekdays;
+                    selected(index) => { root.select-cell(index); }
+                }
             }
 
             StatusLine {
