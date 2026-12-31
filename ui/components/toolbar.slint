@@ -1,0 +1,46 @@
+import { Theme } from "../theme.slint";
+import { NavButton } from "nav-button.slint";
+import { Settings } from "../types.slint";
+
+export component Toolbar inherits HorizontalLayout {
+    in property <string> heading;
+    callback previous();
+    callback today();
+    callback next();
+    callback toggle-numerals();
+
+    spacing: 8px;
+
+    Text {
+        text: root.heading;
+        font-family: "Literata";
+        font-size: 28px;
+        color: Theme.text;
+        horizontal-stretch: 1;
+    }
+
+    NavButton {
+        text: "‹";
+        clicked => { root.previous(); }
+    }
+
+    NavButton {
+        text: "Today";
+        clicked => { root.today(); }
+    }
+
+    NavButton {
+        text: "›";
+        clicked => { root.next(); }
+    }
+
+    NavButton {
+        text: Settings.devanagari ? "12" : "१२";
+        clicked => { root.toggle-numerals(); }
+    }
+
+    NavButton {
+        text: Theme.dark ? "Light" : "Dark";
+        clicked => { Theme.dark = !Theme.dark; }
+    }
+}

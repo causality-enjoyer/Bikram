@@ -3,87 +3,12 @@ import "../fonts/NotoSans-Regular.ttf";
 import "../fonts/NotoSansDevanagari-Regular.ttf";
 import "../fonts/Literata-Regular.ttf";
 
-global Theme {
-    // starts from the system setting; assigning to it overrides that
-    in-out property <bool> dark: Palette.color-scheme == ColorScheme.dark;
+import { Theme } from "theme.slint";
+import { Settings, Day } from "types.slint";
+import { Toolbar } from "components/toolbar.slint";
+import { MonthGrid } from "components/month-grid.slint";
 
-    out property <color> background: dark ? #141312 : #FAF9F7;
-    out property <color> surface: dark ? #1D1B19 : #FFFFFF;
-    out property <color> line: dark ? #302D29 : #E7E3DD;
-    out property <color> text: dark ? #F2EFEA : #1F1D1A;
-    out property <color> muted: dark ? #A39D94 : #6F6A63;
-    out property <color> accent: dark ? #F06A7E : #B4233C;
-    out property <color> on-accent: dark ? #141312 : #FFFFFF;
-    out property <color> holiday: dark ? #FF7A6B : #C2362B;
-}
-
-export global Settings {
-    in-out property <bool> devanagari: false;
-}
-
-export struct Day { day: string, is-today: bool, is-weekend: bool, in-focus: bool, ad: string }
-
-component DayCell inherits Rectangle {
-    in property <string> day;
-    in property <bool> is-today;
-    in property <bool> is-weekend;
-    in property <bool> in-focus;
-    in property <string> ad;
-
-    height: 48px;
-    border-radius: 8px;
-    background: is-today ? Theme.accent :
-        is-weekend ? in-focus ? Theme.holiday.with-alpha(12%) :
-        Theme.holiday.with-alpha(24%) :
-        transparent;
-
-    Text {
-        text: day;
-        font-size: 22px;
-        font-family: Settings.devanagari ? "Noto Sans Devanagari" : "Noto Sans";
-        color: is-today ? Theme.on-accent :
-            !in-focus ? Theme.muted.with-alpha(50%) :
-            is-weekend ? Theme.holiday :
-            Theme.text;
-    }
-
-    Text {
-        text: root.ad;
-        font-size: 10px;
-        x: parent.width - self.width - 4px;
-        y: parent.height - self.height - 2px;
-        color: is-today ? Theme.on-accent :
-            !in-focus ? Theme.muted.with-alpha(50%) :
-            is-weekend ? Theme.holiday :
-            Theme.muted;
-    }
-}
-
-component NavButton inherits Rectangle {
-    in property <string> text;
-    callback clicked;
-
-    width: label.preferred-width + 24px;
-    height: 32px;
-    border-radius: 8px;
-    border-width: 1px;
-    border-color: Theme.line;
-    background: touch.pressed || touch.has-hover ? Theme.line : Theme.surface;
-
-    accessible-role: button;
-    accessible-label: root.text;
-    accessible-action-default => { root.clicked(); }
-
-    label := Text {
-        text: root.text;
-        color: Theme.text;
-    }
-
-    touch := TouchArea {
-        clicked => { root.clicked(); }
-    }
-}
-
+export { Settings, Day }
 export component AppWindow inherits Window {
     title: "bikram";
     default-font-family: "Noto Sans";
@@ -91,7 +16,6 @@ export component AppWindow inherits Window {
     background: Theme.background;
     forward-focus: keys;
 
-    property <[string]> weekdays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
     in property <string> heading;
     in property <string> ad-span;
     in property <[Day]> days;
@@ -145,41 +69,12 @@ export component AppWindow inherits Window {
             padding: 16px;
             spacing: 4px;
 
-            HorizontalLayout {
-                spacing: 8px;
-
-                Text {
-                    text: root.heading;
-                    font-family: "Literata";
-                    font-size: 28px;
-                    color: Theme.text;
-                    horizontal-stretch: 1; // need to push buttons
-                }
-
-                NavButton {
-                    text: "‹";
-                    clicked => { root.request-month(-1) };
-                }
-
-                NavButton {
-                    text: "Today";
-                    clicked => { root.request-today(); }
-                }
-
-                NavButton {
-                    text: "›";
-                    clicked => { root.request-month(1); }
-                }
-
-                NavButton {
-                    text: Settings.devanagari ? "12" : "१२";
-                    clicked => root.toggle-numerals();
-                }
-
-                NavButton {
-                    text: Theme.dark ? "Light" : "Dark";
-                    clicked => { Theme.dark = !Theme.dark; }
-                }
+            Toolbar {
+                heading: root.heading;
+                previous => { root.request-month(-1); }
+                today => { root.request-today(); }
+                next => { root.request-month(1); }
+                toggle-numerals => { root.toggle-numerals(); }
             }
 
             Text {
@@ -187,27 +82,9 @@ export component AppWindow inherits Window {
                 color: Theme.muted;
             }
 
-            HorizontalLayout {
-                for name in weekdays: Text {
-                    text: name;
-                    color: Theme.muted;
-                    horizontal-alignment: center;
-                    horizontal-stretch: 1;
-                    preferred-width: 0; // make all seven column equal
-                }
-            }
-
-            GridLayout {
-                spacing: 4px;
-                for d[i] in days: DayCell {
-                    row: floor(i / 7);
-                    col: mod(i, 7);
-                    day: d.day;
-                    ad: d.ad;
-                    is-today: d.is-today;
-                    is-weekend: d.is-weekend;
-                    in-focus: d.in-focus;
-                }
+            MonthGrid {
+                days: root.days;
+                dev: Settings.devanagari;
             }
         }
     }

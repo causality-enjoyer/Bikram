@@ -1,0 +1,40 @@
+import { Day } from "../types.slint";
+import { Theme } from "../theme.slint";
+import { DayCell } from "day-cell.slint";
+
+export component MonthGrid inherits VerticalLayout {
+    in property <[Day]> days;
+    in property <bool> dev;
+    property <[string]> weekdays_lat: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+    property <[string]> weekdays_dev: [
+        "सोम",
+        "मंग",
+        "बुध",
+        "बिही",
+        "शुक्र",
+        "शनि",
+        "आइत"
+    ];
+    property <[string]> weekdays: dev ? weekdays_dev : weekdays_lat;
+
+    spacing: 4px;
+
+    HorizontalLayout {
+        for name in root.weekdays: Text {
+            text: name;
+            color: Theme.muted;
+            horizontal-alignment: center;
+            horizontal-stretch: 1;
+            preferred-width: 0;
+        }
+    }
+
+    GridLayout {
+        spacing: 4px;
+        for d[i] in root.days: DayCell {
+            row: floor(i / 7);
+            col: mod(i, 7);
+            info: d;
+        }
+    }
+}

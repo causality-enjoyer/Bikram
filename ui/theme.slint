@@ -1,0 +1,14 @@
+import { Palette } from "std-widgets.slint";
+
+export global Theme {
+    in-out property <bool> dark: Palette.color-scheme == ColorScheme.dark;
+
+    out property <color> background: dark ? #141312 : #FAF9F7;
+    out property <color> surface: dark ? #1D1B19 : #FFFFFF;
+    out property <color> line: dark ? #302D29 : #E7E3DD;
+    out property <color> text: dark ? #F2EFEA : #1F1D1A;
+    out property <color> muted: dark ? #A39D94 : #6F6A63;
+    out property <color> accent: dark ? #F06A7E : #B4233C;
+    out property <color> on-accent: dark ? #141312 : #FFFFFF;
+    out property <color> holiday: dark ? #FF7A6B : #C2362B;
+}

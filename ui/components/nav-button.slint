@@ -1,0 +1,26 @@
+import { Theme } from "../theme.slint";
+
+export component NavButton inherits Rectangle {
+    in property <string> text;
+    callback clicked;
+
+    width: label.preferred-width + 24px;
+    height: 32px;
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: Theme.line;
+    background: touch.pressed || touch.has-hover ? Theme.line : Theme.surface;
+
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-action-default => { root.clicked(); }
+
+    label := Text {
+        text: root.text;
+        color: Theme.text;
+    }
+
+    touch := TouchArea {
+        clicked => { root.clicked(); }
+    }
+}
