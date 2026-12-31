@@ -134,6 +134,17 @@ bikram/
 Month length data comes from [yogeshojha/patro](https://github.com/yogeshojha/patro).
 I have checked 2083+-5 years to check validity. I will completely check each and every month length one by one before a proper v 1.0.0 release.
 
+## AI Usage Disclosure
+
+I have used claude for primarily 3 things:
+
+1. All tests written are by claude, and are the only thing that are vebatim copy pasted blindly.
+2. Any debugging that I can't do myself (I'm still learning rust)
+3. Guiding me through how slint is functioning, but i'd wager, that i've got this part locked down now.
+
+One thing to be assured:
+I have not copy-pasted anything (aside from test). I write each line by hand and i can assure that there is human thoughts and cognition behind this project.
+
 ## License
 
 The code is licensed under the [GNU GPL v3](LICENSE).
