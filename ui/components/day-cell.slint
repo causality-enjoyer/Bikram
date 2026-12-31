@@ -3,9 +3,13 @@ import { Day, Settings } from "../types.slint";
 
 export component DayCell inherits Rectangle {
     in property <Day> info;
+    callback clicked;
 
     height: 48px;
     border-radius: 8px;
+    // selected date has outlined cell}
+    border-width: info.is-selected ? 2px : 0px;
+    border-color: Theme.selected;
     background: info.is-today ? Theme.accent
         : info.is-weekend ? info.in-focus ? Theme.holiday.with-alpha(12%)
         : Theme.holiday.with-alpha(24%)
@@ -30,5 +34,9 @@ export component DayCell inherits Rectangle {
             : !info.in-focus ? Theme.muted.with-alpha(50%)
             : info.is-weekend ? Theme.holiday
             : Theme.muted;
+    }
+
+    TouchArea {
+        clicked => { root.clicked(); }
     }
 }

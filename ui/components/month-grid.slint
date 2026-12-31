@@ -5,6 +5,7 @@ import { DayCell } from "day-cell.slint";
 export component MonthGrid inherits VerticalLayout {
     in property <[Day]> days;
     in property <bool> dev;
+    callback selected(int);
     property <[string]> weekdays_lat: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
     property <[string]> weekdays_dev: [
         "सोम",
@@ -35,6 +36,7 @@ export component MonthGrid inherits VerticalLayout {
             row: floor(i / 7);
             col: mod(i, 7);
             info: d;
+            clicked => { root.selected(i); }
         }
     }
 }

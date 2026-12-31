@@ -7,6 +7,7 @@ import { Theme } from "theme.slint";
 import { Settings, Day } from "types.slint";
 import { Toolbar } from "components/toolbar.slint";
 import { MonthGrid } from "components/month-grid.slint";
+import { StatusLine } from "components/status-line.slint";
 
 export { Settings, Day }
 export component AppWindow inherits Window {
@@ -19,8 +20,13 @@ export component AppWindow inherits Window {
     in property <string> heading;
     in property <string> ad-span;
     in property <[Day]> days;
+    in property <string> status-date;
+    in property <string> status-ad;
+    in property <string> status-message;
+    callback request-day(int);
     callback request-month(int);
     callback request-today();
+    callback select-cell(int);
     callback refresh();
 
     function toggle-numerals() {
@@ -34,32 +40,74 @@ export component AppWindow inherits Window {
        		if (event.modifiers.control || event.modifiers.alt || event.modifiers.meta) {
                 return reject;
             }
-            if (event.text == Key.LeftArrow || event.text == Key.PageUp || event.text == "h") {
-                root.request-month(-1);
+            if (event.text == Key.LeftArrow) {
+                root.request-day(-1);
                 return accept;
             }
-            if (event.text == Key.RightArrow || event.text == Key.PageDown || event.text == "l") {
-                root.request-month(1);
+            if (event.text == Key.RightArrow) {
+                root.request-day(1);
                 return accept;
             }
-            if (event.text == "k") {
-                root.request-month(-12);
+            if (event.text == Key.UpArrow) {
+                root.request-day(-7);
                 return accept;
             }
-            if (event.text == "j") {
-                root.request-month(12);
+            if (event.text == Key.DownArrow) {
+                root.request-day(7);
                 return accept;
+            }
+            if (event.text == Key.PageUp) {
+                root.request-month(event.modifiers.shift ? -12 : -1);
+                return accept;
+            }
+            if (event.text == Key.PageDown) {
+                root.request-month(event.modifiers.shift ? 12 : 1);
+                return accept;
+            }
+            if (Settings.vim) {
+                if (event.text == "h") {
+                    root.request-day(-1);
+                    return accept;
+                }
+                if (event.text == "l") {
+                    root.request-day(1);
+                    return accept;
+                }
+                if (event.text == "k") {
+                    root.request-day(-7);
+                    return accept;
+                }
+                if (event.text == "j") {
+                    root.request-day(7);
+                    return accept;
+                }
+                if (event.text == "H") {
+                    root.request-month(-1);
+                    return accept;
+                }
+                if (event.text == "L") {
+                    root.request-month(1);
+                    return accept;
+                }
+                if (event.text == "K") {
+                    root.request-month(-12);
+                    return accept;
+                }
+                if (event.text == "J") {
+                    root.request-month(12);
+                    return accept;
+                }
             }
             if (event.text == "t" || event.text == "T") {
                 root.request-today();
                 return accept;
             }
             if (event.text == "n") {
-                Theme.dark = !Theme.dark;
+                root.toggle-numerals();
                 return accept;
             }
             if (event.text == "v") {
-                root.toggle-numerals();
+                Theme.dark = !Theme.dark;
                 return accept;
             }
             reject
@@ -85,6 +133,18 @@ export component AppWindow inherits Window {
             MonthGrid {
                 days: root.days;
                 dev: Settings.devanagari;
+                selected(index) => { root.select-cell(index); }
+            }
+
+            // takes up spare height so the status line stays at the bottom
+            Rectangle {
+                vertical-stretch: 1;
+            }
+
+            StatusLine {
+                date: root.status-date;
+                ad: root.status-ad;
+                message: root.status-message;
             }
         }
     }

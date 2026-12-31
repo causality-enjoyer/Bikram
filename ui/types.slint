@@ -1,5 +1,14 @@
 export global Settings {
     in-out property <bool> devanagari: false;
+    // vim style keys; flip to false to try them until i make config.json
+    in-out property <bool> vim: true;
 }
 
-export struct Day { day: string, is-today: bool, is-weekend: bool, in-focus: bool, ad: string }
+export struct Day {
+    day: string,
+    is-today: bool,
+    is-selected: bool,
+    is-weekend: bool,
+    in-focus: bool,
+    ad: string
+}

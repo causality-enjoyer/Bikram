@@ -1,0 +1,42 @@
+import { Theme } from "../theme.slint";
+import { Settings } from "../types.slint";
+export component StatusLine inherits VerticalLayout {
+    in property <string> date;
+    in property <string> ad;
+    // shown in place of date when not empty
+    in property <string> message;
+
+    spacing: 6px;
+
+    Rectangle {
+        height: 1px;
+        background: Theme.line;
+    }
+
+    HorizontalLayout {
+        spacing: 8px;
+
+        // onlu normal mode exists for now
+      	if Settings.vim: Text {
+            text: "NORMAL";
+            color: Theme.accent;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        Text {
+            text: root.message != "" ? root.message : root.date;
+            color: Theme.text;
+            font-size: 12px;
+            font-family: Settings.devanagari ? "Noto Sans Devanagari" : "Noto Sans";
+            overflow: elide;
+            horizontal-stretch: 1;
+        }
+
+        Text {
+            text: root.ad;
+            color: Theme.muted;
+            font-size: 12px;
+        }
+    }
+}
