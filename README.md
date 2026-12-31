@@ -99,7 +99,7 @@ The app creates it the first time you change a setting by itself. Every key is o
 	"weekend_days": ["saturday", "sunday"]
 }
 ```
-I think i'll also provide a `scheme` field later on (helpful if lsp/language support exists in your editor)
+I think i'll also provide a `schema` field later on (helpful if lsp/language support exists in your editor)
 
 | Key | Values |
 | -- | -- |
