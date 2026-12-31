@@ -1,7 +1,8 @@
 # Bikram
 
+<div align=center>
 
-[![Rust 2024](https://img.shields.io/badge/Rust-2024_edition-000000?logo=rust&logoColor=white)](https://www.rust-lang.org)
+[![Rust](https://img.shields.io/badge/Rust-edition%202024-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![Made with Slint](https://img.shields.io/badge/Made_with-Slint_1.19-2379F4?logo=slint&logoColor=white)](https://slint.dev)
 [![chrono](https://img.shields.io/badge/chrono-0.4-dea584?logo=rust&logoColor=black)](https://crates.io/crates/chrono)
 
@@ -11,6 +12,7 @@
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue?logo=gnu&logoColor=white)](LICENSE)
 
+</div>
 
 A Nepali (Bikram Sambat) Calendar app for the desktop, written in Rust with a Slint UI.
 
