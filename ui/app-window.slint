@@ -9,7 +9,7 @@ import { Toolbar } from "components/toolbar.slint";
 import { MonthGrid } from "components/month-grid.slint";
 import { StatusLine } from "components/status-line.slint";
 
-export { Settings, Day }
+export { Settings, Day, Theme }
 export component AppWindow inherits Window {
     title: "bikram";
     default-font-family: "Noto Sans";
@@ -20,18 +20,36 @@ export component AppWindow inherits Window {
     in property <string> heading;
     in property <string> ad-span;
     in property <[Day]> days;
+    in property <[string]> weekdays;
     in property <string> status-date;
     in property <string> status-ad;
     in property <string> status-message;
+
     callback request-day(int);
     callback request-month(int);
     callback request-today();
     callback select-cell(int);
     callback refresh();
+    // rust writes the new value to config.json
+    callback save-numerals();
+    callback save-theme();
+    callback save-vim();
 
     function toggle-numerals() {
         Settings.devanagari = !Settings.devanagari;
         root.refresh();
+        // after refresh; a redraw would clear a save error
+        root.save-numerals();
+    }
+
+    function toggle-theme() {
+        Theme.dark = !Theme.dark;
+        root.save-theme();
+    }
+
+    function toggle-vim() {
+        Settings.vim = !Settings.vim;
+        root.save-vim();
     }
 
     keys := FocusScope {
@@ -123,6 +141,8 @@ export component AppWindow inherits Window {
                 today => { root.request-today(); }
                 next => { root.request-month(1); }
                 toggle-numerals => { root.toggle-numerals(); }
+                toggle-theme => { root.toggle-theme(); }
+                toggle-vim => { root.toggle-vim(); }
             }
 
             Text {

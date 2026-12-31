@@ -1,13 +1,15 @@
 [package]
 name = "bikram"
-version = "0.2.1"
+version = "0.2.2"
 edition = "2024"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
 chrono = { version = "0.4.46", features = ["serde"] }
+dirs = "7.0.0"
 serde = { version = "1.0.230", features = ["derive"] }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
 slint = "1.19.0"
 
 [build-dependencies]

@@ -8,6 +8,8 @@ export component Toolbar inherits HorizontalLayout {
     callback today();
     callback next();
     callback toggle-numerals();
+    callback toggle-theme();
+    callback toggle-vim();
 
     spacing: 8px;
 
@@ -41,6 +43,12 @@ export component Toolbar inherits HorizontalLayout {
 
     NavButton {
         text: Theme.dark ? "Light" : "Dark";
-        clicked => { Theme.dark = !Theme.dark; }
+        clicked => { root.toggle-theme(); }
+    }
+
+    NavButton {
+        text: "Vim";
+        active: Settings.vim;
+        clicked => { root.toggle-vim(); }
     }
 }

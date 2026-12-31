@@ -9,6 +9,7 @@ slint::include_modules!();
 // allowing these for a while
 #[allow(dead_code, unused_imports)]
 mod calendar;
+mod config;
 mod controller;
 mod format;
 mod month_view;

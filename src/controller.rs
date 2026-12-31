@@ -7,14 +7,17 @@ use std::time::Duration;
 
 use slint::{ComponentHandle, Timer, TimerMode};
 
-use crate::AppWindow;
 use crate::calendar::BsDate;
+use crate::config::{self, Config, ThemeChoice};
 use crate::month_view;
+use crate::{AppWindow, Settings, Theme};
 
 /// Shown when a move would leave the table
 const RANGE_END: &str = "end of calendar range";
 
 struct State {
+    /// as loaded; only the week start and weekends are read after startup
+    config: Config,
     today: Cell<BsDate>,
     /// any daate in the month on screen
     anchor: Cell<BsDate>,
@@ -22,7 +25,8 @@ struct State {
 
 impl State {
     fn render(&self, ui: &AppWindow) {
-        month_view::show(ui, self.anchor.get(), self.today.get()).expect("a valid date");
+        let (anchor, today) = (self.anchor.get(), self.today.get());
+        month_view::show(ui, anchor, today, &self.config).expect("a valid date");
     }
 
     /// false past the ends of the table;
@@ -49,7 +53,9 @@ impl State {
         let Ok(index) = usize::try_from(index) else {
             return;
         };
-        if let Some(date) = month_view::date_at(self.anchor.get(), self.today.get(), index) {
+        if let Some(date) =
+            month_view::date_at(self.anchor.get(), self.today.get(), &self.config, index)
+        {
             self.anchor.set(date);
         }
     }
@@ -68,15 +74,70 @@ impl State {
     }
 }
 
+/// Puts the saved settings into the UI
+fn apply(ui: &AppWindow, config: &Config) {
+    let settings = ui.global::<Settings>();
+    settings.set_vim(config.vim);
+    settings.set_devanagari(config.devanagari);
+    // system keeps the binding in theme.slint
+    match config.theme {
+        ThemeChoice::System => {}
+        ThemeChoice::Light => ui.global::<Theme>().set_dark(false),
+        ThemeChoice::Dark => ui.global::<Theme>().set_dark(true),
+    }
+}
+
+/// shows a failed save in the status line
+fn report(ui: &AppWindow, saved: Result<(), Box<dyn Error>>) {
+    if let Err(e) = saved {
+        eprintln!("config.json: {e}");
+        ui.set_status_message("couldn't save config.json".into());
+    }
+}
+
 /// Draws the first month and hooks up the callbacks;
 /// the returned timer stops if it is dropped
 pub fn connect(ui: &AppWindow) -> Result<Timer, Box<dyn Error>> {
     let today = BsDate::today()?;
+    let (config, warning) = config::load();
+    apply(ui, &config);
     let state = Rc::new(State {
+        config,
         today: Cell::new(today),
         anchor: Cell::new(today),
     });
     state.render(ui);
+    if let Some(warning) = warning {
+        ui.set_status_message(warning.into());
+    }
+
+    let weak = ui.as_weak();
+    ui.on_save_numerals(move || {
+        let ui = weak.unwrap();
+        let numerals = if ui.global::<Settings>().get_devanagari() {
+            "devanagari"
+        } else {
+            "latin"
+        };
+        report(&ui, config::save("numerals", numerals));
+    });
+
+    let weak = ui.as_weak();
+    ui.on_save_theme(move || {
+        let ui = weak.unwrap();
+        let dark = ui.global::<Theme>().get_dark();
+        report(
+            &ui,
+            config::save("theme", if dark { "dark" } else { "light" }),
+        );
+    });
+
+    let weak = ui.as_weak();
+    ui.on_save_vim(move || {
+        let ui = weak.unwrap();
+        let vim = ui.global::<Settings>().get_vim();
+        report(&ui, config::save("vim", vim));
+    });
 
     let (weak, s) = (ui.as_weak(), state.clone());
     ui.on_request_day(move |offset| {
