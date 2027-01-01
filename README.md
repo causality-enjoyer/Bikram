@@ -26,7 +26,26 @@ It rebuilds an unfinished Tauri + Svelte app, that i may not have uploaded here 
 - Keyboard navigation, with optional Vim keys (me likes vim bindings)
 - Saves settings to a `config.json` file
 
-Events and the year, week and day views are not built yet.
+### TODOs
+
+1. User Events integration:
+    - no setup for how user events will be defined in rust or in ui.
+2. Views
+    - currently, only single month view is there,
+    - need to add year, week, and maybe a day view as well
+    - will take heavy inspiration from 'Thunderbird'
+3. Calendar's events
+    - Nepali calendar has to put up multiple culture's multiple festivals that needs its own DB or table
+    - without it, the calendar is just useless
+4. Task
+    - I'd also would rather have my task organized in this place as well
+    - so I still need to see how well i can manage that
+    - some part of code exist in the old svelte project, but need to refine/review it.
+5. Import/Export
+    - I haven't even begun to think about how/what standard to go through for importing/exporting events
+    - but i will do this
+
+These are the 5 main issues that i still need to build for. We'll see if anything else is appended to the list.
 
 ## Keys
 
@@ -136,11 +155,12 @@ I have checked 2083+-5 years to check validity. I will completely check each and
 
 ## AI Usage Disclosure
 
-I have used claude for primarily 3 things:
+I have used claude for primarily 4 things:
 
-1. All tests written are by claude, and are the only thing that are verbatim copy pasted blindly.
-2. Any debugging that I can't do myself (I'm still learning rust)
+1. **All tests** written are by claude, and are verbatim copy-pasted blindly.
+2. Helping with Rust part extensively: I have written some C projects but rust seems to be an entirely separate beast with its ownership rules, and strict compiler checks. I'm still figuring out much of the rust's world. And I have accepted that no matter what i write, claude seems to be doing it better, so parts of rust code will be AI-generated, and i'm learning from that.
 3. Guiding me through how slint is functioning, but i'd wager, that i've got this part locked down now.
+4. Proofread docs (readme's and wiki)
 
 One thing to be assured:
 I have not copy-pasted anything (aside from test and month length from **patro**). I write each line by hand and i can assure that there is human thoughts and cognition behind this project.
